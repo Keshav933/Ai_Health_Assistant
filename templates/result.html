@@ -1,0 +1,481 @@
+{% extends "base.html" %}
+
+{% block title %}
+AI Health Prediction Report
+{% endblock %}
+
+{% block css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/result.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid report-container">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="report-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-heart-pulse-fill"></i>
+
+                AI Health Prediction Report
+
+            </h2>
+
+            <p>
+
+                Machine Learning Based Disease Prediction System
+
+            </p>
+
+        </div>
+
+        <div>
+
+            <a href="/"
+               class="btn btn-primary">
+
+                <i class="bi bi-arrow-repeat"></i>
+
+                New Prediction
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+
+            <i class="bi bi-virus2 summary-icon"></i>
+
+            <h5>Disease</h5>
+
+            <h3>{{ disease }}</h3>
+
+        </div>
+
+        <div class="summary-card">
+
+            <i class="bi bi-graph-up summary-icon"></i>
+
+            <h5>Confidence</h5>
+
+            <h3>{{ confidence }}%</h3>
+
+        </div>
+
+        <div class="summary-card">
+
+            <i class="bi bi-clipboard2-pulse summary-icon"></i>
+
+            <h5>Severity</h5>
+
+            {% if severity <= 5 %}
+
+            <span class="badge bg-success fs-6">
+
+                LOW
+
+            </span>
+
+            {% elif severity <= 12 %}
+
+            <span class="badge bg-warning text-dark fs-6">
+
+                MEDIUM
+
+            </span>
+
+            {% else %}
+
+            <span class="badge bg-danger fs-6">
+
+                HIGH
+
+            </span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="summary-card">
+
+            <i class="bi bi-person summary-icon"></i>
+
+            <h5>Patient</h5>
+
+            <h3>{{ name }}</h3>
+
+        </div>
+
+    </div>
+
+    <!-- ================= MAIN GRID ================= -->
+
+    <div class="dashboard-grid">
+
+        <!-- LEFT COLUMN -->
+
+        <div class="left-column">
+
+            <!-- Patient -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-person-circle"></i>
+
+                    Patient Information
+
+                </div>
+
+                <table class="table table-borderless">
+
+                    <tr>
+
+                        <td><strong>Name</strong></td>
+
+                        <td>{{ name }}</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Age</strong></td>
+
+                        <td>{{ age }} Years</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td><strong>Gender</strong></td>
+
+                        <td>{{ gender }}</td>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+            <!-- Description -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-journal-medical"></i>
+
+                    Disease Description
+
+                </div>
+
+                <p class="description">
+
+                    {{ description }}
+
+                </p>
+
+            </div>
+
+            <!-- Top 5 -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-bar-chart-fill"></i>
+
+                    Top Disease Predictions
+
+                </div>
+
+                {% for disease_name, probability in top_predictions %}
+
+                <div class="prediction-item">
+
+                    <div class="prediction-header">
+
+                        <span>
+
+                            {{ disease_name }}
+
+                        </span>
+
+                        <span>
+
+                            {{ "%.2f"|format(probability*100) }}%
+
+                        </span>
+
+                    </div>
+
+                    <div class="progress">
+
+                        <div
+
+                            class="progress-bar"
+
+                            style="width: {{ probability*100 }}%">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+
+        <div class="right-column">
+
+            <!-- Prediction -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-heart-pulse-fill"></i>
+
+                    Final Prediction
+
+                </div>
+
+                <div class="disease-box">
+
+                    <h2>
+
+                        {{ disease }}
+
+                    </h2>
+
+                    <div class="progress confidence-progress">
+
+                        <div
+
+                            class="progress-bar bg-success"
+
+                            style="width: {{ confidence }}%;">
+
+                            {{ confidence }}%
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Precautions -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Recommended Precautions
+
+                </div>
+
+                <div class="precautions-grid">
+
+                    {% for precaution in precautions %}
+
+                    <div class="precaution-card">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <span>
+
+                            {{ precaution }}
+
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- Severity -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+
+                    Severity Analysis
+
+                </div>
+
+                <div class="severity-box">
+
+                    {% if severity <= 5 %}
+
+                    <div class="severity-icon success">
+
+                        <i class="bi bi-emoji-smile-fill"></i>
+
+                    </div>
+
+                    <h2 class="text-success">
+
+                        LOW RISK
+
+                    </h2>
+
+                    {% elif severity <= 12 %}
+
+                    <div class="severity-icon warning">
+
+                        <i class="bi bi-exclamation-circle-fill"></i>
+
+                    </div>
+
+                    <h2 class="text-warning">
+
+                        MEDIUM RISK
+
+                    </h2>
+
+                    {% else %}
+
+                    <div class="severity-icon danger">
+
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+
+                    </div>
+
+                    <h2 class="text-danger">
+
+                        HIGH RISK
+
+                    </h2>
+
+                    {% endif %}
+
+                    <h4>
+
+                        Severity Score
+
+                    </h4>
+
+                    <h1>
+
+                        {{ severity }}
+
+                    </h1>
+
+                </div>
+
+            </div>
+
+            <!-- Health Advice -->
+
+            <div class="dashboard-card">
+
+                <div class="card-title">
+
+                    <i class="bi bi-heart-pulse-fill"></i>
+
+                    Health Recommendation
+
+                </div>
+
+                <div class="advice-box">
+
+                    <i class="bi bi-heart-fill advice-icon"></i>
+
+                    <p>
+
+                        {{ advice }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Disclaimer -->
+
+    <div class="dashboard-card disclaimer-card">
+
+        <div class="card-title">
+
+            <i class="bi bi-info-circle-fill"></i>
+
+            Medical Disclaimer
+
+        </div>
+
+        <p>
+
+            This prediction is generated using a Machine Learning model
+            and is intended only for educational purposes.
+
+            It should not be considered a medical diagnosis.
+
+            Always consult a qualified healthcare professional for
+            diagnosis, treatment and medical advice.
+
+        </p>
+
+    </div>
+
+    <!-- Bottom Buttons -->
+
+    <div class="bottom-buttons">
+
+        <a href="/"
+
+           class="btn btn-primary btn-lg">
+
+            <i class="bi bi-arrow-repeat"></i>
+
+            Predict Again
+
+        </a>
+
+        <button
+
+            onclick="window.print()"
+
+            class="btn btn-success btn-lg">
+
+            <i class="bi bi-printer-fill"></i>
+
+            Print Report
+
+        </button>
+
+    </div>
+
+</div>
+
+{% endblock %}
